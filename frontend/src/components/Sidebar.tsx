@@ -12,6 +12,7 @@ import {
   BarChart3,
   Settings,
   ShieldCheck,
+  TrendingUp,
 } from "lucide-react";
 import { api, getStoredActiveUser, setStoredActiveUser, UserProfile } from "@/lib/api";
 
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { href: "/exceptions", label: "Exception Center", icon: AlertTriangle },
   { href: "/vendors", label: "Vendor Intelligence", icon: Building2 },
   { href: "/memory", label: "Memory Explorer", icon: BrainCircuit },
+  { href: "/sales-rag", label: "Sales RAG", icon: TrendingUp },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

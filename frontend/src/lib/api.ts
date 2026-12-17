@@ -285,7 +285,112 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, vendor_name: vendorName || null }),
     }),
+
+  ingestSalesDocument: (file: File, category: SalesCategory, actorUserId?: string) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("category", category);
+    const headers: Record<string, string> = {};
+    if (actorUserId) headers["X-User-Id"] = actorUserId;
+    return apiFetch<SalesIngestResponse>("/sales-rag/ingest", {
+      method: "POST",
+      headers,
+      body: fd,
+    });
+  },
+  listSalesDocuments: (params?: { category?: string; source_type?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.category) sp.set("category", params.category);
+    if (params?.source_type) sp.set("source_type", params.source_type);
+    const qs = sp.toString();
+    return apiFetch<SalesDocumentItem[]>(`/sales-rag/documents${qs ? `?${qs}` : ""}`);
+  },
+  listSalesChunks: (documentId: string) =>
+    apiFetch<SalesChunkItem[]>(`/sales-rag/documents/${documentId}/chunks`),
+  deleteSalesDocument: (documentId: string, actorUserId?: string) => {
+    const headers: Record<string, string> = {};
+    if (actorUserId) headers["X-User-Id"] = actorUserId;
+    return apiFetch<{ deleted: boolean; document_id: string }>(`/sales-rag/documents/${documentId}`, {
+      method: "DELETE",
+      headers,
+    });
+  },
+  querySalesRag: (payload: {
+    query: string;
+    top_k?: number;
+    category?: SalesCategory | null;
+    source_type?: string | null;
+    document_ids?: string[] | null;
+    hybrid_alpha?: number;
+  }) =>
+    apiFetch<SalesQueryResponse>("/sales-rag/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
 };
+
+export type SalesCategory =
+  | "orders"
+  | "deals"
+  | "pipeline"
+  | "proposals"
+  | "contracts"
+  | "playbooks"
+  | "general";
+
+export interface SalesDocumentItem {
+  id: string;
+  organization_id: string;
+  filename: string;
+  source_type: string;
+  category: SalesCategory;
+  content_hash: string;
+  row_count?: number | null;
+  chunk_count: number;
+  status: string;
+  metadata_json: Record<string, unknown>;
+  error_message?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SalesChunkItem {
+  id: string;
+  document_id: string;
+  chunk_index: number;
+  content: string;
+  token_estimate: number;
+  metadata_json: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface SalesIngestResponse {
+  document: SalesDocumentItem;
+  deduplicated: boolean;
+  chunks_indexed: number;
+}
+
+export interface SalesCitation {
+  citation_number: number;
+  chunk_id: string;
+  document_id: string;
+  filename: string;
+  category: string;
+  source_type: string;
+  score: number;
+  dense_score?: number | null;
+  bm25_score?: number | null;
+  excerpt: string;
+  metadata: Record<string, unknown>;
+}
+
+export interface SalesQueryResponse {
+  answer: string;
+  citations: SalesCitation[];
+  model_used: string;
+  retrieval_stats: Record<string, unknown>;
+}
 
 export function formatCurrency(amount: number | null | undefined, currency = "INR"): string {
   if (amount === null || amount === undefined) return "—";

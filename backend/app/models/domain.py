@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Integer,
     JSON,
     String,
     Text,
@@ -36,6 +37,7 @@ class Organization(Base):
     invoices = relationship("Invoice", back_populates="organization", cascade="all, delete-orphan")
     memory_events = relationship("MemoryEvent", back_populates="organization", cascade="all, delete-orphan")
     audit_logs = relationship("AuditLog", back_populates="organization", cascade="all, delete-orphan")
+    sales_documents = relationship("SalesDocument", back_populates="organization", cascade="all, delete-orphan")
 
 
 class User(Base):
@@ -185,3 +187,40 @@ class AuditLog(Base):
 
     organization = relationship("Organization", back_populates="audit_logs")
     actor = relationship("User", back_populates="audit_logs")
+
+
+class SalesDocument(Base):
+    __tablename__ = "sales_documents"
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    organization_id = Column(String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    filename = Column(String(255), nullable=False)
+    source_type = Column(String(20), nullable=False, index=True)  # csv | xlsx | pdf | docx | md | txt
+    category = Column(String(50), nullable=False, default="general", index=True)
+    content_hash = Column(String(64), nullable=False, index=True)
+    file_path = Column(String(500), nullable=True)
+    row_count = Column(Integer, nullable=True)
+    chunk_count = Column(Integer, nullable=False, default=0)
+    status = Column(String(20), nullable=False, default="INDEXED", index=True)  # INDEXED | FAILED
+    metadata_json = Column(JSON, nullable=False, default=dict)
+    error_message = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False)
+
+    organization = relationship("Organization", back_populates="sales_documents")
+    chunks = relationship("SalesChunk", back_populates="document", cascade="all, delete-orphan")
+
+
+class SalesChunk(Base):
+    __tablename__ = "sales_chunks"
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    document_id = Column(String(36), ForeignKey("sales_documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    chunk_index = Column(Integer, nullable=False)
+    content = Column(Text, nullable=False)
+    token_estimate = Column(Integer, nullable=False, default=0)
+    metadata_json = Column(JSON, nullable=False, default=dict)
+    created_at = Column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+    document = relationship("SalesDocument", back_populates="chunks")

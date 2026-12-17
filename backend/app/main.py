@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import dashboard, exceptions, invoices, memory, system, vendors
+from app.api.v1 import dashboard, exceptions, invoices, memory, sales_rag, system, vendors
 from app.core.config import get_settings
 from app.core.database import Base, engine
 from app.services.hindsight_service import HindsightService
@@ -48,3 +48,4 @@ app.include_router(exceptions.router, prefix="/api/v1")
 app.include_router(memory.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(system.router, prefix="/api/v1")
+app.include_router(sales_rag.router, prefix="/api/v1")

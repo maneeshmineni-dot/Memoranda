@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     LLM_API_KEY: str = ""
     LLM_MODEL: str = "gemini-2.5-flash"
     LLM_FALLBACK_MODEL: str = "gemini-2.5-flash-lite"
+    EMBEDDING_MODEL: str = "gemini-embedding-001"
+    EMBEDDING_DIM: int = 768
+
+    QDRANT_PATH: str = "./qdrant_data"
+    SALES_RAG_COLLECTION: str = "sales_knowledge"
 
     HINDSIGHT_BASE_URL: str = "https://api.hindsight.vectorize.io"
     HINDSIGHT_API_KEY: str = ""

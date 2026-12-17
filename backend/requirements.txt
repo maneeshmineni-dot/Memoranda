@@ -13,3 +13,7 @@ python-dotenv
 tenacity
 httpx
 pytest
+qdrant-client
+rank-bm25
+openpyxl
+python-docx
